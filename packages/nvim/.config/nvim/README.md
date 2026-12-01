@@ -31,6 +31,8 @@ From the dotfiles repository root:
 ./scripts/stow.sh --verbose nvim
 ```
 
+If `~/.config/nvim` doesn't exist yet, Stow links the whole app folder. Check it with `readlink ~/.config/nvim`. An existing regular directory is kept and can use file-level links instead.
+
 On first launch, `lazy.nvim` clones itself into Neovim's data directory and installs the configured plugins. Mason then installs the configured tools, including the TypeScript, Docker, JSON, YAML, Lua, and Zig language servers, plus StyLua, shfmt, and Prettier.
 
 For Python, Mason installs ty for type checking and language features, and Ruff for linting, import sorting, and formatting. Ruff sorts imports and formats Python files on save.
@@ -65,14 +67,14 @@ make --version | head -1
 
 ## Updating
 
-Update the repository and refresh the Stow link:
+Run `git pull` from the dotfiles checkout and reopen Neovim to load the updated config. A folder link picks up added and removed files automatically. If you use file-level links and files were added or removed, refresh those links instead:
 
 ```bash
-git pull
-./scripts/stow.sh --restow nvim
+./scripts/stow.sh --simulate --verbose --restow nvim
+./scripts/stow.sh --verbose --restow nvim
 ```
 
-Then use `:Lazy update` for plugins and `:Mason` for language-server or formatter updates. Commit intentional changes to `lazy-lock.json` so other machines receive the same plugin revisions.
+Use `:Lazy update` for plugins and `:Mason` for language-server or formatter updates. Commit intentional changes to `lazy-lock.json` so other machines receive the same plugin revisions.
 
 ## Troubleshooting
 

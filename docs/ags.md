@@ -21,11 +21,11 @@ Install the required system packages first. From the repository root, preview an
 ./scripts/ags/setup.sh --generate-types
 ```
 
-The Stow wrapper links the tracked configuration into `~/.config/ags` without folding the whole writable directory into the repository. Stow refuses to overwrite conflicting regular files; compare and back those files up before retrying.
+On a fresh install, Stow links `~/.config/ags` directly to `packages/ags/.config/ags`. If `~/.config/ags` is already a regular directory, Stow keeps it and uses file-level links. To switch an existing install to a folder link, follow the [backup and migration steps](packages.md#switch-an-existing-install-to-a-folder-link). Use `--no-folding` when installing or restowing if you prefer file-level links.
 
-Managed files under `~/.config/ags` are symlinks into `packages/ags/.config/ags`, so editing them updates the repository directly. Review changes with `git diff`. Generated `node_modules/` links and `@girs/` definitions remain local and are intentionally not tracked.
+With a folder link, editing the config updates the checkout directly. Generated `node_modules/` and `@girs/` live in that checkout, but Git ignores them. Generate types on a fresh install or after changing Astal dependencies, not on every sync.
 
-After pulling updates on another machine, refresh links with `./scripts/stow.sh --restow ags`. The optional Intel/AMD CPU wattage helper requires privilege escalation and can be installed separately:
+After pulling updates, restart the bar with `~/.config/ags/scripts/restart.sh`. New, changed, and removed source files are visible through the folder link without restowing. If you use file-level links and files were added or removed, preview with `./scripts/stow.sh --simulate --verbose --restow ags` and rerun without `--simulate` if the preview is clean. The optional Intel/AMD CPU wattage helper requires privilege escalation and can be installed separately:
 
 ```bash
 ./scripts/ags/setup.sh --install-rapl-helper

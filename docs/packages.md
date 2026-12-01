@@ -11,13 +11,28 @@ Preview one or more packages before installing them:
 ./scripts/stow.sh --verbose PACKAGE...
 ```
 
-Confirm that a managed destination is a symlink:
+AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
 
 ```bash
-readlink ~/.config/nvim/init.lua
+readlink ~/.config/ags
+readlink ~/.config/nvim
+readlink ~/.config/fish/config.fish
+readlink ~/.config/fish/fish_plugins
 ```
 
-The output should point into this repository. The wrapper uses `--no-folding`, so writable application directories remain local and only managed files become symlinks.
+Existing real app directories aren't automatically replaced: Stow can link files inside them instead. For file-level links on a fresh install or restow, pass `--no-folding`.
+
+### Switch an existing install to a folder link
+
+Check for local-only files and differences first. Stop the app if it may write to its config while you move it. For example, to switch AGS from a regular directory to a folder link, run from the repository root in Bash:
+
+```bash
+backup=$(mktemp -d "$HOME/.dotfiles-config-backup.XXXXXX")
+mv -- "$HOME/.config/ags" "$backup/ags"
+./scripts/stow.sh --simulate --verbose ags
+```
+
+If the preview is clean, run `./scripts/stow.sh --verbose ags`. Keep the backup and restore only the local files you need. For AGS, run `./scripts/ags/setup.sh --generate-types` if you don't already have generated types in the checkout. To roll back a successful install, run `./scripts/stow.sh --delete ags`, then `mv -T -- "$backup/ags" "$HOME/.config/ags"`.
 
 ## Shell packages
 
@@ -30,8 +45,8 @@ The output should point into this repository. The wrapper uses `--no-folding`, s
 
 ### `fish-linux` and `fish-wsl`
 
-- **Destination:** `~/.config/fish/config.fish`
-- **Requires:** Fish
+- **Destination:** `~/.config/fish/config.fish`; `fish-linux` also links `~/.config/fish/fish_plugins`.
+- **Requires:** Fish. For the Linux plugin list, install Fisher once if needed, then run `fisher update` from Fish to install or update the listed plugins. Stow only links the list; it does not download plugins.
 - **Conflict:** install exactly one of these packages.
 - **WSL note:** `fish-wsl` defines aliases for `notepad++.exe` and `clip.exe`.
 - **Verify:** `fish -n ~/.config/fish/config.fish && exec fish`
@@ -47,7 +62,7 @@ The output should point into this repository. The wrapper uses `--no-folding`, s
 - **Related packages:** install `ags`, `assets`, `dunst`, `rofi`, `wezterm`, and `desktop` for the complete setup.
 - **Night-light shaders:** shared by AGS and Waybar under `~/.config/hypr/shaders/`. Both bars fall back to `~/.config/hypr/hypr_conf/shaders/` if a preset is missing from the new location.
 
-For an existing Stow install, preview the new shader links with `./scripts/stow.sh --simulate --restow hypr ags` (use `waybar` instead of `ags` if applicable). Compare and back up any conflicting files before removing `--simulate`. Stow may leave dangling links in the old shader directory; leave any real files alone and remove only obsolete links that pointed into this repository.
+With a Hyprland folder link, shaders added to the repo appear immediately. For an older file-linked Hyprland install, preview refreshed links with `./scripts/stow.sh --simulate --verbose --restow hypr`. Compare and back up any conflicts before removing `--simulate`. Leave real files alone and remove only obsolete links that pointed into this repository.
 
 Important machine-specific settings:
 
@@ -109,14 +124,14 @@ Run individual helpers when troubleshooting:
 
 ### `dunst`
 
-- **Destination:** `~/.config/dunst/dunstrc`
+- **Destination:** `~/.config/dunst` (contains `dunstrc`)
 - **Requires:** Dunst, `notify-send` (normally from `libnotify`), a Nerd Font, and the Adwaita icon theme
 - **Optional:** `dmenu` is configured for notification context menus.
 - **Verify:** start `dunst`, then run `notify-send "Dotfiles test" "Dunst is working"`.
 
 ### `rofi`
 
-- **Destination:** `~/.config/rofi/config.rasi`
+- **Destination:** `~/.config/rofi` (contains `config.rasi`)
 - **Requires:** Rofi and a `material.rasi` theme in Rofi's theme search path. Arch's `rofi` package ships this theme; if your distro doesn't, place it in `~/.local/share/rofi/themes/` or select another installed theme.
 - **Verify:** `rofi -show drun`
 
@@ -178,7 +193,7 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua >/dev/null
 
 ### `btop`
 
-- **Destination:** `~/.config/btop/btop.conf`
+- **Destination:** `~/.config/btop` (contains `btop.conf`)
 - **Requires:** btop
 - **Portability:** sensor and GPU availability differ by machine; adjust selections in btop's options menu.
 - **Verify:** `btop`
@@ -204,16 +219,16 @@ SDDM is intentionally separate from the user-level packages because it targets `
 
 ## General troubleshooting
 
-List links owned by Stow:
+List symlinks under `~/.config` whose targets contain `dotfiles`. Folder links show up as directory entries; `find` does not descend into them by default:
 
 ```bash
 find ~/.config -type l -lname '*dotfiles*' -print
 ```
 
-Preview link repair after moving or pulling the repository:
+Preview a refresh for packages that need it:
 
 ```bash
-./scripts/stow.sh --simulate --restow PACKAGE...
+./scripts/stow.sh --simulate --verbose --restow PACKAGE...
 ```
 
 If Stow reports a conflict, compare and back up that individual destination. Do not use `--adopt` unless you intend to import the destination's contents into Git and review the resulting diff.

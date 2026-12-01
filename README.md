@@ -7,7 +7,7 @@ Configuration shared between Linux (including Arch Linux and WSL) and Windows. U
 | Package | Destination | Use on |
 |---|---|---|
 | `bash` | `~/.bash_aliases` | Linux or WSL |
-| `fish-linux` | `~/.config/fish/config.fish` | Linux |
+| `fish-linux` | `~/.config/fish/config.fish`, `~/.config/fish/fish_plugins` | Linux |
 | `fish-wsl` | `~/.config/fish/config.fish` | WSL |
 | `ags` | `~/.config/ags/` | Arch Linux with Hyprland |
 | `hypr` | `~/.config/hypr/` | Arch Linux with Hyprland |
@@ -22,7 +22,7 @@ Configuration shared between Linux (including Arch Linux and WSL) and Windows. U
 | `assets` | `~/Documents/Pic/` | Images used by Hyprlock, Swaylock, and WezTerm |
 | `pi` | `~/.pi/agent/` | Arch Linux or WSL |
 
-Do not install `fish-linux` and `fish-wsl` together; they manage the same destination. See [`docs/packages.md`](docs/packages.md) for per-package dependencies, machine-specific settings, and verification commands.
+AGS, Hyprland, Neovim, WezTerm, Dunst, Rofi, btop, and Waybar use **app-folder symlinks** when the destination is free. `~/.config` itself stays a regular directory. Fish, Pi, and other packages use **file-level symlinks** so local state stays separate. Do not install `fish-linux` and `fish-wsl` together; they share `config.fish`. See [`docs/packages.md`](docs/packages.md) for verification and migration from file-level links.
 
 ## Install on Arch Linux
 
@@ -41,11 +41,11 @@ cd ~/.dotfiles
 
 ### 3. Preview the installation
 
-For the complete Arch setup:
+Preview the Arch app and shell configs. This does not install the optional `desktop` or `gtk-theme` packages:
 
 ```bash
 ./scripts/stow.sh --simulate --verbose \
-  bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar desktop gtk-theme assets pi
+  bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
 ```
 
 The preview does not modify your home directory. If Stow reports a conflict, back up or remove the existing destination and run the preview again. For example:
@@ -60,8 +60,10 @@ Handle each reported path individually. Do not use `stow --adopt` unless you int
 
 ```bash
 ./scripts/stow.sh --verbose \
-  bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar desktop gtk-theme assets pi
+  bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
 ```
+
+Waybar is a fallback for AGS; omit it if you don't use it. The `desktop`, `gtk-theme`, and `assets` packages can be previewed and installed separately.
 
 You can install only selected packages by listing fewer names. For example:
 
@@ -78,7 +80,9 @@ source ~/.bash_aliases  # when using Bash
 exec fish               # when using Fish
 ```
 
-If you installed AGS, generate its local Astal TypeScript definitions:
+For Linux Fish plugins, install Fisher once if it isn't already installed, then run `fisher update` from Fish. Stow links `fish_plugins` but doesn't download plugins or change your saved Fish variables.
+
+If you installed AGS, generate its Astal TypeScript definitions (Git-ignored when using a folder link):
 
 ```bash
 ./scripts/ags/setup.sh --generate-types
@@ -94,7 +98,7 @@ The `assets` package installs the images required by Hyprlock, Swaylock, and Wez
 ~/Documents/Pic/face-lock.png
 ```
 
-Install `assets` alongside those packages. Its `face-lock.png` is an optimized 512×512 lock-screen image with a distinct filename, so an existing full-resolution `face.png` remains untouched. Pair `desktop` with `gtk-theme` for the Material GTK theme. Install the Adwaita icon theme (`adwaita-icon-theme`) and [fonts](docs/packages.md#desktop) separately.
+If you don't already have the images at those paths, preview `./scripts/stow.sh --simulate --verbose assets`, then rerun it without `--simulate` after resolving any conflicts. The `face-lock.png` filename leaves an existing full-resolution `face.png` untouched. For the optional Material GTK theme, pair `desktop` with `gtk-theme` and install the Adwaita icon theme (`adwaita-icon-theme`) and [fonts](docs/packages.md#desktop) separately.
 
 ## Install on other Linux distributions
 
@@ -227,18 +231,16 @@ Restart Pi after installation and authenticate with `/login`. See [`docs/pi.md`]
 
 ## Updating
 
-Pull the latest changes and refresh the links for the packages installed on that machine:
+Run `git pull` from your checkout. Changes inside linked app folders appear immediately, including added and removed files. Reload or restart the apps you want to refresh; for AGS, run `~/.config/ags/scripts/restart.sh`.
+
+If files were added or removed in a **file-linked** package, preview and refresh links for just the affected packages. For example, on Linux:
 
 ```bash
-cd ~/.dotfiles
-git pull
-./scripts/stow.sh --restow \
-  bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar desktop gtk-theme assets pi
+./scripts/stow.sh --simulate --verbose --restow bash fish-linux pi
+./scripts/stow.sh --verbose --restow bash fish-linux pi
 ```
 
-On WSL, use `fish-wsl` instead of `fish-linux` and omit `ags` unless it is needed.
-
-On Windows, run `git pull` and rerun `scripts/pi/install.ps1`.
+Adjust the package list to match your install. On WSL, use `fish-wsl` instead of `fish-linux`. Run `fisher update` from Fish if the Linux plugin list changed. On Windows, run `git pull` and rerun `scripts/pi/install.ps1`.
 
 ## Uninstalling
 
@@ -259,7 +261,7 @@ The optional CPU wattage helper requires privilege escalation and can be install
 ./scripts/ags/setup.sh --install-rapl-helper
 ```
 
-Files edited through `~/.config/ags` are symlinks into this repository, so changes appear directly in `git diff`; no capture step is needed. See [`docs/ags.md`](docs/ags.md) for AGS internals and [`docs/packages.md`](docs/packages.md) for the wider desktop package requirements.
+`~/.config/ags` normally links to the project's AGS directory. Source edits appear directly in `git diff`; generated `@girs/` and `node_modules/` are Git-ignored. See [`docs/ags.md`](docs/ags.md) for setup and troubleshooting.
 
 ## Repository layout
 
@@ -289,5 +291,3 @@ scripts/
 └── pi/install.ps1
 docs/
 ```
-
-The Stow wrapper uses `--no-folding`, ensuring writable directories such as `~/.pi` and generated AGS directories remain outside the repository.

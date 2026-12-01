@@ -16,7 +16,7 @@ From the repository root, preview and install the package:
 ./scripts/stow.sh --verbose pi
 ```
 
-The wrapper uses `--no-folding`. This is important for Pi: it keeps `~/.pi` and `~/.pi/agent` as normal local directories and links only the managed settings and extension files. Pi can then create credentials and runtime state without writing them into the repository.
+The wrapper uses file-level links for `pi`. It keeps `~/.pi` and `~/.pi/agent` as normal local directories, so credentials and runtime state stay outside the repository.
 
 ## Windows PowerShell
 
@@ -39,10 +39,11 @@ After installation, start Pi. It will install missing packages declared in `sett
 
 ## Updating
 
-On Unix-like systems, editing a managed file through `~/.pi/agent` edits the repository through its symlink. After pulling changes, run:
+On Unix-like systems, edits to existing managed files are visible through their symlinks. If a pull adds or removes managed files, preview and refresh the links:
 
 ```bash
-./scripts/stow.sh --restow pi
+./scripts/stow.sh --simulate --verbose --restow pi
+./scripts/stow.sh --verbose --restow pi
 ```
 
 On Windows, rerun `scripts/pi/install.ps1` after pulling.

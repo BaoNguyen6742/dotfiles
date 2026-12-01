@@ -13,10 +13,15 @@ Creates user-level links from:
 into:
   $HOME
 
+AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use app
+folder links when possible. Other packages link individual files. Use
+--no-folding for individual links on a fresh install or restow.
+
 Examples:
-  $0 --simulate --verbose bash fish-linux hypr nvim
-  $0 --restow bash fish-linux hypr nvim
-  $0 --delete fish-linux
+  $0 --simulate --verbose bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
+  $0 --verbose bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
+  $0 --simulate --verbose --restow bash fish-linux pi
+  $0 --delete ags
 
 See README.md and docs/packages.md for package requirements.
 EOF
@@ -37,10 +42,146 @@ if ! command -v stow >/dev/null 2>&1; then
     exit 1
 fi
 
-# Avoid linking an entire writable directory such as ~/.pi or ~/.config/ags
-# into the repository. Only the managed files should be symlinks.
-exec stow \
-    --dir="$repo_dir/packages" \
-    --target="$HOME" \
-    --no-folding \
-    "$@"
+stow_dir="$repo_dir/packages"
+target="$HOME"
+action=--stow
+simulate=false
+force_files=false
+options=() packages=() actions=()
+
+while (( $# )); do
+    case $1 in
+        -h|--help) usage; exit 0 ;;
+        -V|--version) exec stow --version ;;
+        -n|--no|--simulate) simulate=true ;;
+        --no-folding) force_files=true ;;
+        -D|--delete) action=--delete ;;
+        -R|--restow) action=--restow ;;
+        -S|--stow) action=--stow ;;
+        -d|-t|--dir|--target|--ignore|--defer|--override)
+            if (( $# < 2 )); then
+                printf '%s requires an argument\n' "$1" >&2
+                exit 2
+            fi
+            case $1 in
+                -d|--dir) stow_dir=$2 ;;
+                -t|--target) target=$2 ;;
+                *) options+=("$1=$2") ;;
+            esac
+            shift ;;
+        --dir=*) stow_dir=${1#*=} ;;
+        --target=*) target=${1#*=} ;;
+        -d?*) stow_dir=${1:2} ;;
+        -t?*) target=${1:2} ;;
+        -v|--verbose)
+            if [[ ${2:-} =~ ^[0-9]+$ ]]; then
+                options+=("--verbose=$2")
+                shift
+            else
+                options+=("$1")
+            fi ;;
+        -v[0-9]*) options+=("$1") ;;
+        -[nvpDSRhV]?*)
+            # Split short option bundles, e.g. -nvR or -nv2.
+            set -- "${1:0:2}" "-${1:2}" "${@:2}"
+            continue ;;
+        --)
+            shift
+            for package in "$@"; do
+                packages+=("$package")
+                actions+=("$action")
+            done
+            break ;;
+        -*) options+=("$1") ;;
+        *) packages+=("$1"); actions+=("$action") ;;
+    esac
+    shift
+done
+
+if (( ${#packages[@]} == 0 )); then
+    usage >&2
+    exit 2
+fi
+if [[ ! -d $target ]]; then
+    printf 'Stow target is not a directory: %s\n' "$target" >&2
+    exit 2
+fi
+
+file_args=() folder_packages=()
+declare -A folder_actions=()
+for i in "${!packages[@]}"; do
+    package=${packages[i]}
+    action=${actions[i]}
+    # Legacy AGS installs need the package's ignore rules to keep generated
+    # files out of a file-level restow. Leave the real directory in place.
+    if [[ $package == ags && -d $target/.config/ags && ! -L $target/.config/ags ]]; then
+        file_args+=("$action" "$package")
+        continue
+    fi
+    case "$force_files:$package" in
+        false:ags|false:hypr|false:dunst|false:rofi|false:waybar|false:wezterm|false:nvim|false:btop)
+            previous=${folder_actions[$package]:-}
+            if [[ -z $previous ]]; then
+                folder_packages+=("$package")
+            elif [[ $previous != "$action" ]]; then
+                action=--restow
+            fi
+            folder_actions[$package]=$action ;;
+        *) file_args+=("$action" "$package") ;;
+    esac
+done
+
+run_stow() {
+    local app_target=$1 package
+    shift
+    if (( ${#file_args[@]} )); then
+        stow --dir="$stow_dir" --target="$target" --no-folding \
+            "${options[@]}" "$@" "${file_args[@]}" || return
+    fi
+    if [[ -d $app_target ]]; then
+        for package in "${folder_packages[@]}"; do
+            # Scope folding to this app so Stow cannot fold ~/.config itself.
+            stow --dir="$stow_dir/$package" --target="$app_target" \
+                "${options[@]}" "$@" "${folder_actions[$package]}" .config || return
+        done
+    fi
+}
+
+config_target="$target/.config"
+preview_target=$config_target
+create_config=false
+if (( ${#folder_packages[@]} )); then
+    if [[ -L $config_target || ( -e $config_target && ! -d $config_target ) ]]; then
+        printf 'App folder links require a real directory at %s\n' "$config_target" >&2
+        exit 2
+    fi
+    if [[ ! -d $config_target ]]; then
+        # Keep previews non-mutating even on a fresh home without .config.
+        preview_target=$(mktemp -d)
+        trap 'rmdir -- "$preview_target"' EXIT
+        for package in "${folder_packages[@]}"; do
+            if [[ ${folder_actions[$package]} != --delete ]]; then
+                create_config=true
+            fi
+        done
+    fi
+fi
+
+if $simulate; then
+    if $create_config; then
+        printf 'Would create %s (app folder links previewed in a temporary target).\n' "$config_target"
+    fi
+    run_stow "$preview_target" --simulate
+    exit
+fi
+
+# Check both kinds of links before applying either group.
+preview=$(run_stow "$preview_target" --simulate 2>&1) || {
+    status=$?
+    printf '%s\n' "$preview" >&2
+    exit "$status"
+}
+if $create_config; then
+    mkdir -p -- "$config_target"
+fi
+run_stow "$config_target"
