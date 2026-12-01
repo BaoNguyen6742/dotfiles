@@ -59,7 +59,7 @@ hl.config({
 		sensitivity = -0.1,
 		accel_profile = "flat",
 		force_no_accel = true,
-		follow_mouse = 2,
+		follow_mouse = 1,
 	},
 
 	-- Use software cursors to avoid flicker on NVIDIA.

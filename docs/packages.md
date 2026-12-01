@@ -42,7 +42,8 @@ The output should point into this repository. The wrapper uses `--no-folding`, s
 
 - **Destination:** `~/.config/hypr`
 - **Core requirements:** Hyprland, Hypridle, Hyprlock, Hyprpaper, and `hyprpolkitagent`
-- **Commands used by bindings/startup:** `wezterm`, `thunar`, `rofi`, `dunst`, `wl-paste`, `wl-copy`, `cliphist`, `grim`, `slurp`, `swappy`, `wpctl`, `brightnessctl`, `playerctl`, `fcitx5`, `nm-applet`, `jq`, and `systemctl`
+- **Commands used by bindings/startup:** `wezterm`, `thunar`, `rofi`, `dunst`, `wl-paste`, `wl-copy`, `cliphist`, `grim`, `slurp`, `wpctl`, `brightnessctl`, `playerctl`, `fcitx5`, `nm-applet`, `jq`, and `systemctl`
+- **Screenshot editor:** `satty` for the Lua config, or `swappy` for the legacy Hyprlang config.
 - **Related packages:** install `ags`, `assets`, `dunst`, `rofi`, `wezterm`, and `desktop` for the complete setup.
 - **Night-light shaders:** shared by AGS and Waybar under `~/.config/hypr/shaders/`. Both bars fall back to `~/.config/hypr/hypr_conf/shaders/` if a preset is missing from the new location.
 

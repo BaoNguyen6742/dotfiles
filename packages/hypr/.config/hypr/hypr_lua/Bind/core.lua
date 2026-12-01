@@ -50,7 +50,8 @@ bind("mouse:273", hl.dsp.window.resize())
 
 bind("SHIFT + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
 
--- Print copies the selection; Super+Print opens it in Swappy.
+-- Print captures a selection; Shift+Print captures the active monitor.
+-- Adding Super opens the capture in Satty instead of copying it.
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim -o \"$(hyprctl activeworkspace -j | jq -r '.monitor')\" - | wl-copy"))
 bind("SHIFT + Print", hl.dsp.exec_cmd("grim -o \"$(hyprctl activeworkspace -j | jq -r '.monitor')\" - | satty -f -"))
