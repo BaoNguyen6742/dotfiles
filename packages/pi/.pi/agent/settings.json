@@ -18,20 +18,6 @@
       "themes": [],
       "autoload": true
     },
-    {
-      "source": "npm:pi-subagents",
-      "piExtmgrDisabled": {
-        "version": 1,
-        "originalForm": "string",
-        "fields": {}
-      },
-      "extensions": [],
-      "skills": [],
-      "prompts": [],
-      "themes": [],
-      "autoload": true
-    },
-    "npm:@ayulab/oh-my-pi",
     "npm:@ff-labs/pi-fff",
     "npm:pi-btw",
     "npm:pi-extmgr",
@@ -65,7 +51,6 @@
   "warnings": {
     "anthropicExtraUsage": true
   },
-  "lastChangelogVersion": "1.6.1",
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/apmantza/pi-free\",\"scope\":\"user\"}": "2.9.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
