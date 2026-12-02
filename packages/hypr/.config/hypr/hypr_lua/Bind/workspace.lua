@@ -59,7 +59,47 @@ local function swap_workspace_contents(step)
 	end
 end
 
+local function compact_workspaces()
+	local workspaces = {}
+	local workspaces_by_id = {}
+	for _, workspace in ipairs(hl.get_workspaces()) do
+		if workspace.id and workspace.id > 0 and not workspace.special then
+			local entry = { id = workspace.id, occupied = workspace.windows > 0 }
+			workspaces_by_id[entry.id] = entry
+			if entry.occupied or workspace.visible then
+				table.insert(workspaces, entry)
+			end
+		end
+	end
+
+	table.sort(workspaces, function(left, right)
+		if left.occupied ~= right.occupied then
+			return left.occupied
+		end
+		return left.id < right.id
+	end)
+
+	for target_id, workspace in ipairs(workspaces) do
+		local source_id = workspace.id
+		if source_id ~= target_id then
+			local displaced = workspaces_by_id[target_id]
+			if displaced then
+				if not swap_workspace_ids(source_id, target_id) then
+					return
+				end
+				displaced.id = source_id
+			elseif not change_workspace_id(source_id, target_id) then
+				return
+			end
+			workspace.id = target_id
+			workspaces_by_id[source_id] = displaced
+			workspaces_by_id[target_id] = workspace
+		end
+	end
+end
+
 return {
+	compact = compact_workspaces,
 	move_left = function()
 		move_workspace("l")
 	end,

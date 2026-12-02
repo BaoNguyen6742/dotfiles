@@ -44,6 +44,7 @@ bind("CTRL + left", workspace.move_left)
 bind("CTRL + right", workspace.move_right)
 bind("ALT + left", workspace.swap_left)
 bind("ALT + right", workspace.swap_right)
+bind("space", workspace.compact)
 
 bind("mouse:272", hl.dsp.window.drag())
 bind("mouse:273", hl.dsp.window.resize())
