@@ -11,7 +11,7 @@ Preview one or more packages before installing them:
 ./scripts/stow.sh --verbose PACKAGE...
 ```
 
-AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
+AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Pi links just its `extensions` directory and `settings.json`; see [Pi configuration](pi.md) for migration. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
 
 ```bash
 readlink ~/.config/ags

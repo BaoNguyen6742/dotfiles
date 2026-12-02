@@ -16,7 +16,17 @@ From the repository root, preview and install the package:
 ./scripts/stow.sh --verbose pi
 ```
 
-The wrapper uses file-level links for `pi`. It keeps `~/.pi` and `~/.pi/agent` as normal local directories, so credentials and runtime state stay outside the repository.
+The wrapper links `~/.pi/agent/settings.json` and, when the destination is free, the entire `~/.pi/agent/extensions` directory. It keeps `~/.pi` and `~/.pi/agent` as normal local directories, so credentials and runtime state stay outside the repository.
+
+If `extensions` is already a regular directory, Stow leaves it in place and links individual files. To switch an older install to a directory link, check for local-only extensions, then back up the directory and preview the new link (run in Bash):
+
+```bash
+backup=$(mktemp -d "$HOME/.pi/agent/extensions.backup.XXXXXX")
+mv -T -- "$HOME/.pi/agent/extensions" "$backup"
+./scripts/stow.sh --simulate --verbose pi
+```
+
+If the preview is clean, run `./scripts/stow.sh --verbose pi`. Keep the backup for any local-only extensions; copy them into the linked directory only if you want them in your checkout. Use `--no-folding` on a fresh install or restow if you prefer individual links.
 
 ## Windows PowerShell
 
@@ -39,7 +49,7 @@ After installation, start Pi. It will install missing packages declared in `sett
 
 ## Updating
 
-On Unix-like systems, edits to existing managed files are visible through their symlinks. If a pull adds or removes managed files, preview and refresh the links:
+On Linux and WSL, extension additions, edits, and removals are visible immediately through the directory link. Run `/reload` in Pi to pick them up. If you use individual file links and a pull adds or removes extensions, preview and refresh the links:
 
 ```bash
 ./scripts/stow.sh --simulate --verbose --restow pi

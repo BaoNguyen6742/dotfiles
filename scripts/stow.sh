@@ -14,7 +14,8 @@ into:
   $HOME
 
 AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use app
-folder links when possible. Other packages link individual files. Use
+folder links when possible. Pi links its extensions folder when possible
+and keeps ~/.pi/agent local. Other packages link individual files. Use
 --no-folding for individual links on a fresh install or restow.
 
 Examples:
@@ -109,6 +110,7 @@ fi
 
 file_args=() folder_packages=()
 declare -A folder_actions=()
+pi_action=
 for i in "${!packages[@]}"; do
     package=${packages[i]}
     action=${actions[i]}
@@ -127,13 +129,18 @@ for i in "${!packages[@]}"; do
                 action=--restow
             fi
             folder_actions[$package]=$action ;;
+        false:pi)
+            if [[ -n $pi_action && $pi_action != "$action" ]]; then
+                action=--restow
+            fi
+            pi_action=$action ;;
         *) file_args+=("$action" "$package") ;;
     esac
 done
 
 run_stow() {
-    local app_target=$1 package
-    shift
+    local app_target=$1 agent_target=$2 package
+    shift 2
     if (( ${#file_args[@]} )); then
         stow --dir="$stow_dir" --target="$target" --no-folding \
             "${options[@]}" "$@" "${file_args[@]}" || return
@@ -145,11 +152,18 @@ run_stow() {
                 "${options[@]}" "$@" "${folder_actions[$package]}" .config || return
         done
     fi
+    if [[ -n $pi_action && -d $agent_target ]]; then
+        # Start inside ~/.pi/agent so Stow can fold extensions but not its parents.
+        stow --dir="$stow_dir/pi/.pi" --target="$agent_target" \
+            "${options[@]}" "$@" "$pi_action" agent || return
+    fi
 }
 
 config_target="$target/.config"
 preview_target=$config_target
 create_config=false
+scratch=
+trap 'if [[ -n $scratch ]]; then rmdir -- "$scratch"; fi' EXIT
 if (( ${#folder_packages[@]} )); then
     if [[ -L $config_target || ( -e $config_target && ! -d $config_target ) ]]; then
         printf 'App folder links require a real directory at %s\n' "$config_target" >&2
@@ -157,8 +171,8 @@ if (( ${#folder_packages[@]} )); then
     fi
     if [[ ! -d $config_target ]]; then
         # Keep previews non-mutating even on a fresh home without .config.
-        preview_target=$(mktemp -d)
-        trap 'rmdir -- "$preview_target"' EXIT
+        scratch=$(mktemp -d)
+        preview_target=$scratch
         for package in "${folder_packages[@]}"; do
             if [[ ${folder_actions[$package]} != --delete ]]; then
                 create_config=true
@@ -167,16 +181,39 @@ if (( ${#folder_packages[@]} )); then
     fi
 fi
 
+pi_parent="$target/.pi"
+pi_target="$pi_parent/agent"
+preview_pi_target=$pi_target
+create_pi=false
+if [[ -n $pi_action ]]; then
+    for directory in "$pi_parent" "$pi_target"; do
+        if [[ -L $directory || ( -e $directory && ! -d $directory ) ]]; then
+            printf 'Pi folder links require a real directory at %s\n' "$directory" >&2
+            exit 2
+        fi
+    done
+    if [[ ! -d $pi_target ]]; then
+        scratch=${scratch:-$(mktemp -d)}
+        preview_pi_target=$scratch
+        if [[ $pi_action != --delete ]]; then
+            create_pi=true
+        fi
+    fi
+fi
+
 if $simulate; then
     if $create_config; then
         printf 'Would create %s (app folder links previewed in a temporary target).\n' "$config_target"
     fi
-    run_stow "$preview_target" --simulate
+    if $create_pi; then
+        printf 'Would create %s (Pi links previewed in a temporary target).\n' "$pi_target"
+    fi
+    run_stow "$preview_target" "$preview_pi_target" --simulate
     exit
 fi
 
-# Check both kinds of links before applying either group.
-preview=$(run_stow "$preview_target" --simulate 2>&1) || {
+# Check all groups before applying any links.
+preview=$(run_stow "$preview_target" "$preview_pi_target" --simulate 2>&1) || {
     status=$?
     printf '%s\n' "$preview" >&2
     exit "$status"
@@ -184,4 +221,7 @@ preview=$(run_stow "$preview_target" --simulate 2>&1) || {
 if $create_config; then
     mkdir -p -- "$config_target"
 fi
-run_stow "$config_target"
+if $create_pi; then
+    (umask 077; mkdir -p -- "$pi_target")
+fi
+run_stow "$config_target" "$pi_target"
