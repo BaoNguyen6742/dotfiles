@@ -21,8 +21,9 @@ Configuration shared between Linux (including Arch Linux and WSL) and Windows. U
 | `gtk-theme` | `~/.local/share/themes/Material-Black-Blueberry-3.38/` | Linux with GTK 2/3 apps |
 | `assets` | `~/Documents/Pic/` | Images used by Hyprlock, Swaylock, and WezTerm |
 | `pi` | `~/.pi/agent/` | Arch Linux or WSL |
+| `agents` | `~/.agents/` | Linux or WSL; optional shared agent files |
 
-AGS, Hyprland, Neovim, WezTerm, Dunst, Rofi, btop, and Waybar use **app-folder symlinks** when the destination is free. `~/.config` itself stays a regular directory. Pi links its `extensions` directory when possible and keeps the rest of `~/.pi/agent` local except for its `settings.json` link. Fish and other packages use **file-level symlinks** so local state stays separate. Do not install `fish-linux` and `fish-wsl` together; they share `config.fish`. See [`docs/packages.md`](docs/packages.md) for verification and migration from file-level links.
+AGS, Hyprland, Neovim, WezTerm, Dunst, Rofi, btop, and Waybar use **app-folder symlinks** when the destination is free. `~/.config` itself stays a regular directory. Pi links its `extensions` directory when possible and keeps the rest of `~/.pi/agent` local except for its `settings.json` link. The optional `agents` package links `~/.agents` when the destination is free. Fish and other packages use **file-level symlinks** so local state stays separate. Do not install `fish-linux` and `fish-wsl` together; they share `config.fish`. See [`docs/packages.md`](docs/packages.md) for verification and migration from file-level links.
 
 ## Install on Arch Linux
 
@@ -281,7 +282,8 @@ packages/
 ├── desktop/
 ├── gtk-theme/
 ├── assets/
-└── pi/
+├── pi/
+└── agents/
 system-packages/
 └── sddm/
 scripts/

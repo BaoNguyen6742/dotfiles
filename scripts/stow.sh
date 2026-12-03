@@ -15,8 +15,9 @@ into:
 
 AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use app
 folder links when possible. Pi links its extensions folder when possible
-and keeps ~/.pi/agent local. Other packages link individual files. Use
---no-folding for individual links on a fresh install or restow.
+and keeps ~/.pi/agent local. The agents package can link ~/.agents as a
+folder. Other packages link individual files. Use --no-folding for
+individual links on a fresh install or restow.
 
 Examples:
   $0 --simulate --verbose bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
@@ -108,7 +109,7 @@ if [[ ! -d $target ]]; then
     exit 2
 fi
 
-file_args=() folder_packages=()
+file_args=() home_folder_args=() folder_packages=()
 declare -A folder_actions=()
 pi_action=
 for i in "${!packages[@]}"; do
@@ -134,6 +135,7 @@ for i in "${!packages[@]}"; do
                 action=--restow
             fi
             pi_action=$action ;;
+        false:agents) home_folder_args+=("$action" "$package") ;;
         *) file_args+=("$action" "$package") ;;
     esac
 done
@@ -144,6 +146,10 @@ run_stow() {
     if (( ${#file_args[@]} )); then
         stow --dir="$stow_dir" --target="$target" --no-folding \
             "${options[@]}" "$@" "${file_args[@]}" || return
+    fi
+    if (( ${#home_folder_args[@]} )); then
+        stow --dir="$stow_dir" --target="$target" \
+            "${options[@]}" "$@" "${home_folder_args[@]}" || return
     fi
     if [[ -d $app_target ]]; then
         for package in "${folder_packages[@]}"; do

@@ -11,7 +11,7 @@ Preview one or more packages before installing them:
 ./scripts/stow.sh --verbose PACKAGE...
 ```
 
-AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Pi links just its `extensions` directory and `settings.json`; see [Pi configuration](pi.md) for migration. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
+AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Pi links just its `extensions` directory and `settings.json`; see [Pi configuration](pi.md) for migration. The `agents` package links `~/.agents` when the destination is free. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
 
 ```bash
 readlink ~/.config/ags
@@ -212,6 +212,20 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua >/dev/null
 - **Destination:** `~/.pi/agent`
 - **Security:** credentials, sessions, installed package caches, and runtime state are intentionally excluded.
 - **Documentation:** see [Pi configuration](pi.md).
+
+### `agents`
+
+- **Destination:** `~/.agents`
+- **Contains:** shared agent files, including reusable skills under `skills/`. This package is independent of `pi`.
+
+Preview and install on Linux or WSL:
+
+```bash
+./scripts/stow.sh --simulate --verbose agents
+./scripts/stow.sh --verbose agents
+```
+
+If `~/.agents` already exists, compare it with `packages/agents/.agents` first. To use one directory link, move the existing directory to a backup and run the preview again. Keep the backup for any local-only files. When `~/.agents` is linked, anything you add there lives in the checkout, so keep credentials and machine-local files elsewhere. In Pi, run `/reload` or restart to discover new skills.
 
 ## System package
 
