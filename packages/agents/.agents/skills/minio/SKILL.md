@@ -6,7 +6,7 @@ compatibility: Python 3.10+, uv, and network access to the MinIO server. Require
 
 # MinIO
 
-Run `scripts/minio_cli.py` with `uv run --script`, using its absolute path resolved from this skill directory. Invoke it only for the user's requested operation. It loads credentials directly from `~/Documents/Keys/Minio/key.json`. Do not read or print that file in chat or pass credentials as arguments. Do not run `~/Documents/ViberDownloads/download.py`: it embeds credentials and performs a download immediately.
+Run `scripts/minio_cli.py` with `uv run --script`, using its absolute path resolved from this skill directory. Invoke it only for the user's requested operation. It loads credentials directly from `~/Documents/Keys/Minio/key.json`. Do not read or print that file in chat or pass credentials as arguments.
 
 The key JSON supplies the HTTPS host; its `/minio` URL path is for the console. The helper reproduces the original downloader's `/minio-api` reverse-proxy routing **after** the SDK signs each request. Keep TLS verification enabled; do not swap in a default S3 client pointed at the console URL.
 
