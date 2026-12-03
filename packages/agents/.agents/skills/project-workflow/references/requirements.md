@@ -17,9 +17,9 @@ Only ask about what is still unclear. Skip anything the user already told you.
 1. Restate your understanding in a few lines.
 2. Ask your batch of questions, each with a proposed default.
 3. Update the restatement with the answers and ask if anything is still off.
-4. Write `docs/requirements.md` using the template below and ask for approval.
+4. Write `docs/agent/requirements.md` using the template below and ask for approval.
 
-## Template for docs/requirements.md
+## Template for docs/agent/requirements.md
 
 ```
 # Requirements

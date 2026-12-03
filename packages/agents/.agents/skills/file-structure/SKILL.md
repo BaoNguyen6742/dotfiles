@@ -9,7 +9,7 @@ A person should be able to find a file by browsing folders, the way they think a
 
 ## Principles
 
-1. **Look before you create.** Check the current tree (and `docs/architecture.md` if it exists) before adding any file. If you are adding more than a few files, write the planned tree in your reply.
+1. **Look before you create.** Check the current tree (and `docs/agent/architecture.md` if it exists) before adding any file. If you are adding more than a few files, write the planned tree in your reply.
 2. **Group by purpose, not by file type.** Group by what a person is looking for: an area of work in code, an input item in outputs. A folder holding everything of one type is a dump.
 3. **Keep splitting inside each folder.** Apply the same rules again inside every folder. Do not stop after one level. A folder is finished when it has few files, or when its files do not fall into groups.
 4. **A shared prefix in names is a missing folder.** `user_loader.py`, `user_saver.py` and `user_schema.py` belong in `user/` as `loader.py`, `saver.py` and `schema.py`. The same goes for `sample-01_model-a_result.txt`.
@@ -81,7 +81,7 @@ If a sub-folder grows past the limit later, split it again the same way.
   1. An existing package covers this area: put it there, in the right sub-folder.
   2. No package covers it but it is a new area of work: create a package.
   3. You are not sure: ask the user and propose a location.
-- If the new location is not in `docs/architecture.md`, tell the user and update the document.
+- If the new location is not in `docs/agent/architecture.md`, tell the user and update the document.
 - Split a module when it does more than one job, or when it passes roughly 300 lines.
 - Tests mirror the packages, with the same sub-folders (see the `testing` skill).
 
@@ -129,14 +129,14 @@ The user reads your reply in a terminal, where relative paths and markdown links
 
 ## Other folders
 
-| Thing | Location |
-|---|---|
-| Tests | `tests/`, mirroring the packages |
-| Decisions and plans | `docs/` |
-| Scripts used across the project | `scripts/` |
-| Config files | `configs/` |
-| Input data | `data/` |
-| Results of runs | `outputs/`, see Run outputs below |
+| Thing                           | Location                          |
+| ------------------------------- | --------------------------------- |
+| Tests                           | `tests/`, mirroring the packages  |
+| Decisions and plans             | `docs/agent/`                     |
+| Scripts used across the project | `scripts/`                        |
+| Config files                    | `configs/`                        |
+| Input data                      | `data/`                           |
+| Results of runs                 | `outputs/`, see Run outputs below |
 
 ## Run outputs
 

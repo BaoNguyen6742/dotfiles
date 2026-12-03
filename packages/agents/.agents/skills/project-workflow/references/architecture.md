@@ -17,10 +17,10 @@ Goal: agree on how the project is structured, what each part does, and how the p
 2. For each package, state its purpose. For each module, state its behaviour in one or two sentences.
 3. Describe how the parts interact: who calls whom, what data passes between them.
 4. Discuss changes with the user until they accept.
-5. Write `docs/architecture.md` using the template below and ask for approval.
+5. Write `docs/agent/architecture.md` using the template below and ask for approval.
 6. Split the implementation into tasks (one per package or module group) and list them at the end of the document.
 
-## Template for docs/architecture.md
+## Template for docs/agent/architecture.md
 
 ```
 # Architecture
