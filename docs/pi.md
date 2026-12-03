@@ -5,7 +5,7 @@ The Stow package at `packages/pi/` contains the portable part of the global Pi c
 - `.pi/agent/settings.json` — preferences and package declarations
 - `.pi/agent/extensions/` — user-authored extension source
 
-Runtime data is intentionally not tracked. Authenticate separately on each machine; never copy `auth.json`, sessions, caches, installed packages, or checkpoints into this repository.
+Runtime data is intentionally not tracked. Authenticate separately on each machine; never copy `auth.json`, sessions, caches, installed packages, or checkpoints into this repository. The separate [`agents` package](packages.md#agents) manages `~/.agents/`, including shared skills.
 
 ## Arch Linux and WSL
 

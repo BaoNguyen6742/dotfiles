@@ -11,7 +11,7 @@ Preview one or more packages before installing them:
 ./scripts/stow.sh --verbose PACKAGE...
 ```
 
-AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Pi links just its `extensions` directory and `settings.json`; see [Pi configuration](pi.md) for migration. The `agents` package links `~/.agents` when the destination is free. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
+AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use a symlink for the app directory when possible. `~/.config` itself stays a regular directory. Pi links just its `extensions` directory and `settings.json`; see [Pi configuration](pi.md) for migration. The [`agents` package](#agents) links the entire `~/.agents` directory when possible. Other packages, including Fish, use file-level links. With an AGS folder link, generated files live in the checkout but are Git-ignored.
 
 ```bash
 readlink ~/.config/ags
@@ -215,17 +215,19 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua >/dev/null
 
 ### `agents`
 
-- **Destination:** `~/.agents`
-- **Contains:** shared agent files, including reusable skills under `skills/`. This package is independent of `pi`.
+- **Destination:** `~/.agents/` (plural), separate from `~/.pi/agent/`. This package is independent of `pi`.
+- **Source:** `packages/agents/.agents/`. It contains shared agent files and reusable skills under `skills/`. The MinIO skill needs Python 3.10+, `uv`, and a machine-local `~/Documents/Keys/Minio/key.json`.
 
-Preview and install on Linux or WSL:
+On Linux or WSL, preview first and run the second command only if the preview is clean. The Windows Pi installer does not install this package.
 
 ```bash
 ./scripts/stow.sh --simulate --verbose agents
 ./scripts/stow.sh --verbose agents
 ```
 
-If `~/.agents` already exists, compare it with `packages/agents/.agents` first. To use one directory link, move the existing directory to a backup and run the preview again. Keep the backup for any local-only files. When `~/.agents` is linked, anything you add there lives in the checkout, so keep credentials and machine-local files elsewhere. In Pi, run `/reload` or restart to discover new skills.
+When `~/.agents` is a directory symlink, files added anywhere under it land in the checkout, and files pulled from Git appear without a restow. Keep credentials and private runtime data outside the linked directory, and review `git status` before staging new files. Run `/reload` or restart Pi to discover skill changes.
+
+Stow won't replace an existing regular directory with a symlink. To migrate, compare `~/.agents` with `packages/agents/.agents/` and remove any previous Stow links with `./scripts/stow.sh --delete agents`. If `~/.agents` still exists, move it to a backup outside `~/.agents`, and copy only the portable files you want to sync into `packages/agents/.agents/`. Keep the backup for any local-only files. Preview and install again, then verify with `readlink ~/.agents`. Use `--no-folding` on a fresh install if you prefer individual links and a separate local directory.
 
 ## System package
 

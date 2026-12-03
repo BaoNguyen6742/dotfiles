@@ -13,3 +13,14 @@ packages/pi/.pi/agent/ayu/
 packages/pi/.pi/agent/profiles/
 packages/pi/.pi/agent/.extmgr-cache/
 packages/pi/.pi/agent/**/*.bak-*
+
+# ~/.agents is linked into the checkout; don't track common secrets or generated files.
+packages/agents/.agents/**/auth.json
+packages/agents/.agents/**/key.json
+packages/agents/.agents/**/.env
+packages/agents/.agents/**/.env.*
+!packages/agents/.agents/**/.env.example
+packages/agents/.agents/**/.cache/
+packages/agents/.agents/**/__pycache__/
+packages/agents/.agents/**/.venv/
+packages/agents/.agents/**/node_modules/

@@ -15,9 +15,9 @@ into:
 
 AGS, Hyprland, Dunst, Rofi, Waybar, WezTerm, Neovim, and btop use app
 folder links when possible. Pi links its extensions folder when possible
-and keeps ~/.pi/agent local. The agents package can link ~/.agents as a
-folder. Other packages link individual files. Use --no-folding for
-individual links on a fresh install or restow.
+and keeps ~/.pi/agent local. The agents package links the whole ~/.agents
+directory when possible. Other packages link individual files. Use
+--no-folding for individual links on a fresh install or restow.
 
 Examples:
   $0 --simulate --verbose bash fish-linux ags hypr nvim wezterm dunst rofi btop waybar pi
@@ -148,6 +148,7 @@ run_stow() {
             "${options[@]}" "$@" "${file_args[@]}" || return
     fi
     if (( ${#home_folder_args[@]} )); then
+        # The agents package owns a top-level directory, so allow folding from home.
         stow --dir="$stow_dir" --target="$target" \
             "${options[@]}" "$@" "${home_folder_args[@]}" || return
     fi

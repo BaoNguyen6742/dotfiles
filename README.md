@@ -21,9 +21,9 @@ Configuration shared between Linux (including Arch Linux and WSL) and Windows. U
 | `gtk-theme` | `~/.local/share/themes/Material-Black-Blueberry-3.38/` | Linux with GTK 2/3 apps |
 | `assets` | `~/Documents/Pic/` | Images used by Hyprlock, Swaylock, and WezTerm |
 | `pi` | `~/.pi/agent/` | Arch Linux or WSL |
-| `agents` | `~/.agents/` | Linux or WSL; optional shared agent files |
+| `agents` | `~/.agents/` | Linux or WSL; optional shared agent files and skills |
 
-AGS, Hyprland, Neovim, WezTerm, Dunst, Rofi, btop, and Waybar use **app-folder symlinks** when the destination is free. `~/.config` itself stays a regular directory. Pi links its `extensions` directory when possible and keeps the rest of `~/.pi/agent` local except for its `settings.json` link. The optional `agents` package links `~/.agents` when the destination is free. Fish and other packages use **file-level symlinks** so local state stays separate. Do not install `fish-linux` and `fish-wsl` together; they share `config.fish`. See [`docs/packages.md`](docs/packages.md) for verification and migration from file-level links.
+AGS, Hyprland, Neovim, WezTerm, Dunst, Rofi, btop, and Waybar use **app-folder symlinks** when the destination is free. `~/.config` itself stays a regular directory. Pi links its `extensions` directory when possible and keeps the rest of `~/.pi/agent` local except for its `settings.json` link. The `agents` package links the whole `~/.agents` directory when the destination is free. Fish and other packages use **file-level symlinks** so local state stays separate. Do not install `fish-linux` and `fish-wsl` together; they share `config.fish`. See [`docs/packages.md`](docs/packages.md) for verification and migration from file-level links.
 
 ## Install on Arch Linux
 
@@ -89,7 +89,7 @@ If you installed AGS, generate its Astal TypeScript definitions (Git-ignored whe
 ./scripts/ags/setup.sh --generate-types
 ```
 
-Restart Pi after installing the `pi` package, then authenticate with `/login` if needed.
+Restart Pi after installing the `pi` package, then authenticate with `/login` if needed. To link `~/.agents` too, preview `./scripts/stow.sh --simulate --verbose agents` and rerun without `--simulate`. See the [`agents` package guide](docs/packages.md#agents) to migrate an existing directory.
 
 The `assets` package installs the images required by Hyprlock, Swaylock, and WezTerm:
 
