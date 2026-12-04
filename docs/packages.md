@@ -133,7 +133,8 @@ Run individual helpers when troubleshooting:
 
 - **Destination:** `~/.config/rofi` (contains `config.rasi`)
 - **Requires:** Rofi and a `material.rasi` theme in Rofi's theme search path. Arch's `rofi` package ships this theme; if your distro doesn't, place it in `~/.local/share/rofi/themes/` or select another installed theme.
-- **Verify:** `rofi -show drun`
+- **Files mode:** requires `fd` for searching, `xdg-open` (from `xdg-utils`) to open results, and a Rofi version that discovers scripts in `~/.config/rofi/scripts/` (verified with Rofi 2.1).
+- **Verify:** `rofi -show drun` and `rofi -show files`.
 
 ### `desktop`
 

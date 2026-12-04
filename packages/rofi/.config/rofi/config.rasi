@@ -1,6 +1,5 @@
 configuration {
-    modes: "window,drun,run,ssh,recursivebrowser";
-    display-recursivebrowser: "Files";
+    modes: "window,drun,run,ssh,files";
 }
 
 @theme "material"
