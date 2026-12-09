@@ -15,6 +15,7 @@ bind("C", hl.dsp.window.close())
 bind("E", hl.dsp.exec_cmd(file_manager))
 bind("R", hl.dsp.exec_cmd(menu))
 bind("V", hl.dsp.window.float({ action = "toggle" }))
+bind("P", hl.dsp.window.pin({ action = "toggle" }))
 bind("F", hl.dsp.window.fullscreen())
 for i = 1, 10, 1 do
 	local key = i % 10
