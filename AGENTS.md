@@ -1,0 +1,1 @@
+Before you make any commits, make sure that after you are done, the git history has to be linear, with the local machine branch if exist stay after the master branch with more specific commits for that machine.
