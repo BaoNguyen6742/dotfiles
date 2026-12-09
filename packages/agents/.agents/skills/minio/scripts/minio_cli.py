@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["minio==7.2.20", "urllib3>=2,<3"]
+# dependencies = ["minio==7.2.20", "tqdm>=4.67,<5", "urllib3>=2,<3"]
 # ///
 """MinIO CLI for the /minio-api reverse proxy used by download.py."""
 
@@ -17,6 +17,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from minio import Minio
 from minio.error import S3Error
+from tqdm import tqdm
 from urllib3 import PoolManager, Timeout
 
 KEY_FILE = Path.home() / "Documents/Keys/Minio/key.json"
@@ -80,8 +81,18 @@ def download(client, bucket, key, destination, overwrite):
             tmp_path = Path(target.name)
             response = client.get_object(bucket, key)
             try:
-                for chunk in response.stream(amt=1024 * 1024, decode_content=False):
-                    target.write(chunk)
+                with tqdm(
+                    total=response.length_remaining,
+                    desc="Downloading",
+                    unit="B",
+                    unit_scale=True,
+                    unit_divisor=1024,
+                    file=sys.stderr,
+                    disable=None,
+                ) as progress:
+                    for chunk in response.stream(amt=1024 * 1024, decode_content=False):
+                        target.write(chunk)
+                        progress.update(len(chunk))
             finally:
                 try:
                     response.close()
