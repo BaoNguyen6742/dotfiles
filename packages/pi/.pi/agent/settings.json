@@ -22,7 +22,8 @@
     "npm:pi-btw",
     "npm:pi-extmgr",
     "npm:@ff-labs/fff-bun@0.10.0",
-    "npm:pi-web-access"
+    "npm:pi-web-access",
+    "git:github.com/possibly/pi-tree-delete"
   ],
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.5",
