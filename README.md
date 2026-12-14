@@ -127,58 +127,16 @@ Add `nvim` separately if you have Neovim 0.12+ and Tree-sitter CLI 0.26.1+. Inst
 
 ## Install the SDDM system configuration
 
-SDDM is managed separately because its configuration lives under `/etc` and `/usr/local`, outside your home directory. The `sddm` system package installs a self-contained `sugar-candy-dotfiles` theme without modifying the package-owned theme under `/usr/share`. Read the complete [`docs/sddm.md`](docs/sddm.md) installation and recovery guide before activating it.
+On a Linux machine with SDDM already installed, this installer copies a local config drop-in and the `sugar-candy-dotfiles` theme as root-owned files. It does not create symlinks, replace `/etc/sddm.conf`, or require a particular package manager.
 
-Install the required tools:
-
-```bash
-sudo pacman -S --needed \
-  sddm stow acl qt6-5compat qt6-declarative qt6-svg
-```
-
-If the repository is below a private mode-`0700` home directory, allow only the `sddm` user to traverse the home directory and read the linked theme:
+First check that your greeter can render the theme using the [SDDM installation guide](docs/sddm.md). Then preview and install from the repository root:
 
 ```bash
-sudo setfacl -m u:sddm:x "$HOME"
-sudo -u sddm test -r \
-  "$PWD/system-packages/sddm/usr/local/share/sddm/themes/sugar-candy-dotfiles/Main.qml"
+./scripts/install-system.sh preview sddm
+sudo ./scripts/install-system.sh install sddm
 ```
 
-Preview the system links:
-
-```bash
-sudo ./scripts/stow-system.sh --simulate --verbose sddm
-```
-
-The existing `/etc/sddm.conf` will initially conflict. Back it up rather than deleting it permanently, remove the original, and preview again:
-
-```bash
-sudo cp -a /etc/sddm.conf /etc/sddm.conf.pre-stow
-sudo rm /etc/sddm.conf
-sudo ./scripts/stow-system.sh --simulate --verbose sddm
-```
-
-Install when the second preview is clean:
-
-```bash
-sudo ./scripts/stow-system.sh --verbose sddm
-```
-
-Optionally preview the theme in a window before activating it:
-
-```bash
-sddm-greeter-qt6 --test-mode --theme \
-  "$PWD/system-packages/sddm/usr/local/share/sddm/themes/sugar-candy-dotfiles"
-```
-
-Reboot to apply it. Running `sudo systemctl restart sddm` also applies it, but immediately ends the current graphical session.
-
-To remove the links and restore the previous configuration:
-
-```bash
-sudo ./scripts/stow-system.sh --delete sddm
-sudo mv /etc/sddm.conf.pre-stow /etc/sddm.conf
-```
+Only run the second command if the preview is clean. The installer does not restart SDDM; reboot when you’re ready to apply it.
 
 ## Install on WSL
 
@@ -288,7 +246,8 @@ system-packages/
 └── sddm/
 scripts/
 ├── stow.sh
-├── stow-system.sh
+├── install-system.sh
+├── system/
 ├── ags/setup.sh
 └── pi/install.ps1
 docs/

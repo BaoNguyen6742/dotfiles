@@ -1,155 +1,40 @@
-# Stow-managed SDDM configuration
+# Install the SDDM configuration
 
-SDDM is a system service, so this package is separate from the user packages installed into `$HOME`.
+These steps work on Linux without relying on a particular package manager. The installer copies root-owned files into the system; SDDM does not read the Git checkout at boot.
 
-## What is managed
+## 1. Check the greeter
 
-```text
-system-packages/sddm/
-├── etc/sddm.conf
-└── usr/local/share/sddm/themes/sugar-candy-dotfiles/
-```
+Install SDDM and its QML dependencies using the tools for your distribution. The installer itself needs Bash, standard Linux file utilities, and `flock` from util-linux. The theme uses `JetBrainsMono Nerd Font`.
 
-The configuration selects `sugar-candy-dotfiles`, enables Num Lock, and sets the theme directory to `/usr/local/share/sddm/themes`.
-
-The theme is a self-contained copy of Sugar Candy with the local `Main.qml`, `Components/Input.qml`, colors, layout, and background customizations preserved. It lives under `/usr/local` rather than replacing `/usr/share/sddm/themes/sugar-candy`, so package upgrades cannot overwrite the managed theme. The upstream GPL license is included as `COPYING`.
-
-## Requirements
-
-On Arch Linux:
-
-```bash
-sudo pacman -S --needed sddm stow acl qt6-5compat qt6-declarative qt6-svg
-```
-
-`qt6-virtualkeyboard` is optional when the virtual keyboard component is used. The configured font is `JetBrainsMono Nerd Font`, normally supplied by `ttf-jetbrains-mono-nerd`.
-
-## Repository access for the greeter
-
-Stow creates links from `/etc` and `/usr/local` back into this repository. The SDDM greeter runs as the unprivileged `sddm` user and must be able to traverse the repository path.
-
-If the repository is below a mode-`0700` home directory, grant only directory traversal—not directory listing—to the `sddm` user:
-
-```bash
-sudo setfacl -m u:sddm:x "$HOME"
-```
-
-Verify access from the service account:
-
-```bash
-sudo -u sddm test -r \
-  "$PWD/system-packages/sddm/usr/local/share/sddm/themes/sugar-candy-dotfiles/Main.qml"
-```
-
-If the test fails, inspect every parent directory:
-
-```bash
-namei -l "$PWD/system-packages/sddm/usr/local/share/sddm/themes/sugar-candy-dotfiles/Main.qml"
-```
-
-An alternative is keeping the repository in an already readable location such as `/opt/dotfiles`.
-
-## Preview and install
-
-Run these commands from the repository root. First preview the system package:
-
-```bash
-sudo ./scripts/stow-system.sh --simulate --verbose sddm
-```
-
-An existing `/etc/sddm.conf` will conflict because Stow never overwrites regular files. Back it up and remove only the original path:
-
-```bash
-sudo cp -a /etc/sddm.conf /etc/sddm.conf.pre-stow
-sudo rm /etc/sddm.conf
-```
-
-Preview again and install only when the conflict is gone:
-
-```bash
-sudo ./scripts/stow-system.sh --simulate --verbose sddm
-sudo ./scripts/stow-system.sh --verbose sddm
-```
-
-Confirm the installed files are links:
-
-```bash
-readlink /etc/sddm.conf
-readlink /usr/local/share/sddm/themes/sugar-candy-dotfiles/Main.qml
-```
-
-## Validate before activation
-
-Validate QML statically from the repository:
+The bundled Sugar Candy theme imports `QtGraphicalEffects`, the Qt 5 module. A Qt 6-only greeter may not load it; installing Qt 6's `Qt5Compat.GraphicalEffects` does not provide the same import. Test with the greeter binary your SDDM installation uses before selecting the theme. From the repository root, for example:
 
 ```bash
 theme="$PWD/system-packages/sddm/usr/local/share/sddm/themes/sugar-candy-dotfiles"
-qmllint -I "$theme" "$theme/Main.qml"
+sddm-greeter --test-mode --theme "$theme"
 ```
 
-Preview the greeter in a window:
+The greeter binary name can vary by distribution. If the custom theme fails to render or the greeter falls back to its default theme, stop before installing.
+
+## 2. Preview the destination paths
 
 ```bash
-sddm-greeter-qt6 --test-mode --theme "$theme"
+./scripts/install-system.sh preview sddm
 ```
 
-The login form, background, avatar handling, session selector, and power buttons should render before the live display manager is changed.
+By default, the installer writes the config drop-in here:
 
-## Activate
+/etc/sddm.conf.d/90-dotfiles.conf
 
-The safest activation is a reboot:
+And copies the theme here:
+
+/usr/local/share/sddm/themes/sugar-candy-dotfiles/
+
+The main `/etc/sddm.conf` and distro-owned themes are left alone. If a higher-priority config overrides the new settings, the preview reports the file and setting. Resolve the conflict before continuing. On a machine with a different layout, pass the same `--config PATH` and/or `--theme-dir PATH` options to both preview and install. `--theme-dir` is the parent directory for the theme.
+
+## 3. Install and apply
 
 ```bash
-sudo reboot
+sudo ./scripts/install-system.sh install sddm
 ```
 
-Restarting SDDM directly also activates it, but immediately terminates the current graphical session:
-
-```bash
-sudo systemctl restart sddm
-```
-
-If SDDM does not start, switch to a TTY with `Ctrl+Alt+F2`, sign in, and inspect:
-
-```bash
-systemctl status sddm
-journalctl -u sddm -b --no-pager
-```
-
-## Update
-
-After pulling repository changes, refresh the links:
-
-```bash
-git pull
-sudo ./scripts/stow-system.sh --restow sddm
-```
-
-A restow is normally sufficient because edits made through the links already change the repository files directly.
-
-## Remove or recover
-
-Remove only the Stow-managed links:
-
-```bash
-sudo ./scripts/stow-system.sh --delete sddm
-```
-
-Restore the pre-Stow configuration:
-
-```bash
-sudo mv /etc/sddm.conf.pre-stow /etc/sddm.conf
-```
-
-If the custom theme must be bypassed during recovery, create a minimal configuration selecting an installed theme under `/usr/share/sddm/themes`, or restore the backup before restarting SDDM.
-
-## Security notes
-
-- No passwords, user hashes, or authentication tokens are stored in this package.
-- The password field in QML sends input to SDDM's authentication API; it does not contain a configured password.
-- The ACL grants the `sddm` account traversal of the home directory only. Remove it after uninstalling if it is no longer needed:
-
-  ```bash
-  sudo setfacl -x u:sddm "$HOME"
-  ```
-- Keep the repository and theme files non-writable by the `sddm` user.
+The installer does not restart the display manager. Save your work and reboot when you’re ready to use the new theme. To apply later changes from the repository, preview and rerun the same install command.
