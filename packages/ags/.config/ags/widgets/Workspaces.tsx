@@ -1,12 +1,12 @@
-import { For } from "ags"
+import { createComputed, For } from "ags"
 import { execAsync } from "ags/process"
-import { useHyprlandState } from "../helpers/hyprland"
+import { parkingWorkspace, useHyprlandState } from "../helpers/hyprland"
 
 export function Workspaces() {
-  const { workspaces: shown, focused } = useHyprlandState()
+  const { workspaces: shown, parkedApps, focused } = useHyprlandState()
 
   return (
-    <box class="workspaces" spacing={2} visible={shown((items) => items.length > 0)}>
+    <box class="workspaces" spacing={2} visible={createComputed(() => shown().length > 0 || parkedApps() > 0)}>
       <For each={shown}>
         {(workspace) => (
           <button
@@ -27,6 +27,21 @@ export function Workspaces() {
           </button>
         )}
       </For>
+      <button
+        focusOnClick={false}
+        visible={parkedApps((count) => count > 0)}
+        class={focused((active) => active === parkingWorkspace ? "workspace active" : "workspace")}
+        tooltipText={parkedApps((count) => `Parking: ${count} ${count === 1 ? "app" : "apps"}`)}
+        onClicked={() =>
+          execAsync([
+            "hyprctl",
+            "eval",
+            'require("hypr_lua.Bind.workspace").toggle_parking()',
+          ]).catch(console.error)
+        }
+      >
+        <image iconName="folder-symbolic" />
+      </button>
     </box>
   )
 }

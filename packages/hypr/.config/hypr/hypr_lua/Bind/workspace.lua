@@ -105,8 +105,33 @@ local function compact_workspaces()
 	end
 end
 
+local function toggle_parking()
+	local parking = hl.get_workspace("special:parking")
+	local monitor = parking and parking.monitor
+	if not monitor then
+		return
+	end
+
+	local shown = monitor.active_special_workspace
+	if shown and shown.addressable_name == parking.addressable_name then
+		monitor:set_special_workspace(nil)
+	else
+		monitor:set_special_workspace("parking")
+		local window = parking.last_window or parking:get_windows()[1]
+		if window then
+			local at, size = window.at, window.size
+			hl.dispatch(hl.dsp.cursor.move({
+				x = math.floor(at.x + size.x / 2),
+				y = math.floor(at.y + size.y / 2),
+			}))
+			hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+		end
+	end
+end
+
 return {
 	compact = compact_workspaces,
+	toggle_parking = toggle_parking,
 	move_left = function()
 		move_workspace("l")
 	end,

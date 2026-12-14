@@ -41,6 +41,9 @@ bind(
 	})
 )
 
+bind("S", workspace.toggle_parking)
+bind("SHIFT + S", hl.dsp.window.move({ workspace = "special:parking", follow = false }))
+
 bind("CTRL + left", workspace.move_left)
 bind("CTRL + right", workspace.move_right)
 bind("ALT + left", workspace.swap_left)

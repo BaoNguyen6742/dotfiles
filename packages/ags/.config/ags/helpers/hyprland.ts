@@ -4,8 +4,10 @@ import { createState, onCleanup } from "ags"
 import { execAsync } from "ags/process"
 
 export type WorkspaceSummary = { id: number; name: string }
+export const parkingWorkspace = "parking"
 
 const [workspaces, setWorkspaces] = createState<WorkspaceSummary[]>([])
+const [parkedApps, setParkedApps] = createState(0)
 const [focused, setFocused] = createState("")
 const [title, setTitle] = createState("Desktop")
 let consumers = 0
@@ -49,8 +51,14 @@ function start() {
         .sort((a: WorkspaceSummary, b: WorkspaceSummary) => a.id - b.id)
       const previous = workspaces.peek()
       if (JSON.stringify(previous) !== JSON.stringify(next)) setWorkspaces(next)
+      const parkingName = `special:${parkingWorkspace}`
+      const parkedCount = spaces.find((space: any) => space.name === parkingName)?.windows ?? 0
+      setParkedApps(parkedCount)
+      const parkingActive = parkedCount > 0 && monitors.some(
+        (monitor: any) => monitor.focused && monitor.specialWorkspace?.name === parkingName,
+      )
       const id = workspaceId(active)
-      setFocused(Number.isFinite(id) ? String(id) : "")
+      setFocused(parkingActive ? parkingWorkspace : Number.isFinite(id) ? String(id) : "")
       setTitle(client.title || "Desktop")
     } catch (error) {
       if (!disposed) console.error("Could not refresh Hyprland state", error)
@@ -163,5 +171,5 @@ export function useHyprlandState() {
       stop = undefined
     }
   })
-  return { workspaces, focused, title }
+  return { workspaces, parkedApps, focused, title }
 }

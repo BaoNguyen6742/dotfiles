@@ -53,6 +53,12 @@ LEFT                                                   RIGHT
 - The performance popover can switch between line and bar plots.
 - A bar is created for every connected monitor.
 
+### Parking windows
+
+On the Hyprland Lua config, press `Super+Shift+S` to park the focused window without following it. Press `Super+S` to show or hide the parking workspace. When it contains windows, the folder button in the workspace strip does the same thing and shows the window count on hover.
+
+Switching to another regular workspace hides an open special workspace without moving its windows out. `Super+Ctrl+Left` and `Super+Ctrl+Right` move the open special workspace to an adjacent monitor; when none is open, they move the regular workspace.
+
 ## Project map
 
 ```text
