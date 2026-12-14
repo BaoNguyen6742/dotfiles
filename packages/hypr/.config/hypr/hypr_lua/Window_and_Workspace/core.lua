@@ -8,6 +8,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "block-titlebar-drags",
+	match = {
+		class = ".*",
+	},
+	no_xdg_drags = true,
+})
+
+hl.window_rule({
 	name = "fix-xwayland-drags",
 	match = {
 		class = "^$",
