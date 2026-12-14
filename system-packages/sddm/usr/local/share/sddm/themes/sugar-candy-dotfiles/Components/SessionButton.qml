@@ -28,20 +28,22 @@ import QtGraphicalEffects 1.0
 
 Item {
     id: sessionButton
-    height: root.font.pointSize
+    height: root.font.pointSize * 3.2
     width: parent.width / 2
     anchors.horizontalCenter: parent.horizontalCenter
 
     property var selectedSession: selectSession.currentIndex
     property string textConstantSession
-    property int loginButtonWidth
-    property Control exposeSession: selectSession
+    property alias exposeSession: selectSession
 
     ComboBox {
         id: selectSession
 
         hoverEnabled: true
-        anchors.left: parent.left
+        anchors.fill: parent
+        anchors.topMargin: root.font.pointSize * 0.7
+        leftPadding: root.font.pointSize * 1.6
+        rightPadding: leftPadding
         Keys.onPressed: {
             if (event.key == Qt.Key_Up && loginButton.state != "enabled" && !popup.opened)
                 revealSecret.focus = true,
@@ -79,36 +81,36 @@ Item {
             }
         }
 
-        indicator {
-            visible: false
+        indicator: Text {
+            text: selectSession.popup.opened ? "▴" : "▾"
+            color: displayedItem.color
+            font.pointSize: root.font.pointSize * 0.8
+            anchors.right: parent.right
+            anchors.rightMargin: root.font.pointSize * 0.6
+            anchors.verticalCenter: parent.verticalCenter
         }
 
         contentItem: Text {
             id: displayedItem
             text: (config.TranslateSession || (textConstantSession + ":")) + " " + selectSession.currentText
             color: root.palette.text
+            horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            anchors.left: parent.left
-            anchors.leftMargin: 3
+            elide: Text.ElideRight
             font.pointSize: root.font.pointSize * 0.8
             Keys.onReleased: parent.popup.open()
         }
 
         background: Rectangle {
-            color: "transparent"
-            border.width: parent.visualFocus ? 1 : 0
-            border.color: "transparent"
-            height: parent.visualFocus ? 2 : 0
-            width: displayedItem.implicitWidth
-            anchors.top: parent.bottom
-            anchors.left: parent.left
-            anchors.leftMargin: 3
+            color: Qt.rgba(root.palette.text.r, root.palette.text.g, root.palette.text.b, 0.08)
+            border.width: 1
+            border.color: Qt.rgba(root.palette.text.r, root.palette.text.g, root.palette.text.b, 0.35)
+            radius: config.RoundCorners || 0
         }
 
         popup: Popup {
             id: popupHandler
-            y: parent.height - 1
-            x: config.ForceRightToLeft == "true" ? -loginButtonWidth + displayedItem.width : 0
+            y: parent.height + root.font.pointSize * 0.25
             width: sessionButton.width
             implicitHeight: contentItem.implicitHeight
             padding: 10
