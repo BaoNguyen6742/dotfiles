@@ -1,8 +1,15 @@
 local function move_workspace(direction)
-	local monitor = hl.get_monitor(direction)
-	if monitor then
-		hl.dispatch(hl.dsp.workspace.move({ monitor = monitor.name }))
+	local target_monitor = hl.get_monitor(direction)
+	if not target_monitor then
+		return
 	end
+
+	local current_monitor = hl.get_active_monitor()
+	local special_workspace = current_monitor and current_monitor.active_special_workspace
+	hl.dispatch(hl.dsp.workspace.move({
+		monitor = target_monitor.name,
+		workspace = special_workspace and special_workspace.addressable_name,
+	}))
 end
 
 local function change_workspace_id(workspace_id, new_id)
