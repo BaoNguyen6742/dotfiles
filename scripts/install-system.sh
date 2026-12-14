@@ -7,12 +7,14 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo_dir=$(dirname -- "$script_dir")
 source "$script_dir/system/paths.sh"
 source "$script_dir/system/changes.sh"
+source "$script_dir/system/sddm-theme.sh"
 
 usage() {
     printf '%s\n' \
         'Usage: install-system.sh {preview|install|uninstall} sddm [options]' \
         '  --config PATH     Local drop-in (default: /etc/sddm.conf.d/90-dotfiles.conf)' \
         '  --theme-dir PATH  Theme parent (default: /usr/local/share/sddm/themes)' \
+        '  --qt auto|5|6    Greeter version (default: auto, prefers Qt 6)' \
         '  --replace-config  Back up and replace an existing regular drop-in' \
         '  --root DIR        Use an existing isolated directory instead of /'
 }
@@ -38,15 +40,17 @@ root=/
 config_path=/etc/sddm.conf.d/90-dotfiles.conf
 theme_parent=/usr/local/share/sddm/themes
 theme_name=sugar-candy-dotfiles
+requested_qt=auto
 replace_config=false
 while (( $# )); do
     case $1 in
-        --root|--config|--theme-dir)
-            [[ $# -ge 2 ]] || fail "$1 needs a path."
+        --root|--config|--theme-dir|--qt)
+            [[ $# -ge 2 ]] || fail "$1 needs a value."
             case $1 in
                 --root) root=$2 ;;
                 --config) config_path=$2 ;;
                 --theme-dir) theme_parent=$2 ;;
+                --qt) requested_qt=$2 ;;
             esac
             shift 2
             ;;
@@ -55,6 +59,7 @@ while (( $# )); do
     esac
 done
 
+[[ $requested_qt == auto || $requested_qt == 5 || $requested_qt == 6 ]] || fail '--qt must be auto, 5, or 6.'
 [[ $root == /* && -d $root ]] || fail '--root must be an existing absolute directory.'
 [[ $(realpath -e -- "$root") == "$root" ]] || fail '--root must be a resolved path without symlinks.'
 [[ $root == / || $EUID != 0 ]] || fail 'Run isolated installs as a normal user, without sudo.'
@@ -132,7 +137,7 @@ check_installation() {
     if [[ $action != uninstall ]]; then
         [[ -f $source_config && ! -L $source_config ]] || fail 'Missing regular source config.'
         check_tree "$source_theme"
-        [[ -f $source_theme/Main.qml ]] || fail 'The source theme is missing Main.qml.'
+        [[ -f $source_theme/Main.qml && -f $source_theme/metadata.desktop ]] || fail 'The source theme is missing Main.qml or metadata.desktop.'
         check_sddm_settings
     fi
 
@@ -160,6 +165,7 @@ check_installation() {
     fi
 }
 
+if [[ $action != uninstall ]]; then select_sddm_qt "$requested_qt"; fi
 check_installation
 print_paths
 if [[ $action == preview ]]; then
@@ -203,9 +209,7 @@ fi
 
 render_config > "$config_stage/new"
 chmod 644 "$config_stage/new"
-cp -R -- "$source_theme" "$theme_stage/new"
-find "$theme_stage/new" -type d -exec chmod 755 {} +
-find "$theme_stage/new" -type f -exec chmod 644 {} +
+prepare_sddm_theme "$source_theme" "$theme_stage/new" "$selected_qt"
 mkdir -m 700 -- "$state_stage/new"
 if [[ -f $state/original.conf ]]; then
     cp -a -- "$state/original.conf" "$state_stage/new/original.conf"

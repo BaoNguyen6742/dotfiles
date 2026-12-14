@@ -1,5 +1,5 @@
 # Status
 
 Phase: complete
-Next: preview the theme on a machine with a compatible SDDM greeter before the first live install.
-Open questions: no live greeter test has been run.
+Next: verify the generated Qt 5 theme with a Qt 5 greeter when one is available.
+Open questions: Qt 6 loaded the theme in offscreen greeter test mode; neither version was tested at a live login.

@@ -129,14 +129,14 @@ Add `nvim` separately if you have Neovim 0.12+ and Tree-sitter CLI 0.26.1+. Inst
 
 On a Linux machine with SDDM already installed, this installer copies a local config drop-in and the `sugar-candy-dotfiles` theme as root-owned files. It does not create symlinks, replace `/etc/sddm.conf`, or require a particular package manager.
 
-First check that your greeter can render the theme using the [SDDM installation guide](docs/sddm.md). Then preview and install from the repository root:
+From the repository root, preview and install. The installer prefers a compatible Qt 6 greeter and falls back to Qt 5; use `--qt 5` or `--qt 6` on both commands to override it.
 
 ```bash
 ./scripts/install-system.sh preview sddm
 sudo ./scripts/install-system.sh install sddm
 ```
 
-Only run the second command if the preview is clean. The installer does not restart SDDM; reboot when you’re ready to apply it.
+Only run the second command if the preview is clean. The installer does not restart SDDM. Use the [SDDM installation guide](docs/sddm.md) to test the generated theme with the selected greeter before rebooting.
 
 ## Install on WSL
 
